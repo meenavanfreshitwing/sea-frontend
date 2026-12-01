@@ -67,6 +67,9 @@ export interface Order {
   refundStatus?: 'pending' | 'completed' | 'failed' | 'not_applicable';
   refundMessage?: string;
   refundedAt?: string | null;
+  /** Refunds sent through Razorpay (automatic on cancel, or by the shop; may be partial) */
+  refunds?: { amount: number; status: 'pending' | 'processed' | 'failed'; createdAt?: string; processedAt?: string | null }[];
+  refundedAmount?: number;
 
   totalAmount: number;
   shippingFee: number;

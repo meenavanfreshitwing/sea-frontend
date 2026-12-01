@@ -827,11 +827,7 @@ export default function CheckoutPage() {
         return;
       }
 
-      if (pinLat === null || pinLng === null) {
-        showErrorPopup(t('checkout.err.pin'));
-        setLoading(false);
-        return;
-      }
+      // The map pin is optional: without it the delivery partner uses the typed address
 
       const displayItems = getDisplayItems();
       if (!displayItems || displayItems.length === 0) {
@@ -943,11 +939,7 @@ export default function CheckoutPage() {
         return;
       }
 
-      if (pinLat === null || pinLng === null) {
-        showErrorPopup(t('checkout.err.pin'));
-        setPaymentLoading(false);
-        return;
-      }
+      // The map pin is optional: without it the delivery partner uses the typed address
 
       if (user && !token) {
         setAuthError('Your session has expired. Please log in again.');

@@ -12,6 +12,7 @@ import { dateLocale } from '@/lib/i18n/translations';
 import OrderAgainButton from '@/components/profile/OrderAgainButton';
 import OrderProgress from '@/components/profile/OrderProgress';
 import CancelOrderDialog, { type CancelDialogMode } from '@/components/profile/CancelOrderDialog';
+import RefundNotice from '@/components/profile/RefundNotice';
 import type { TranslationKey } from '@/lib/i18n/translations';
 
 // Helper function to calculate order total
@@ -502,6 +503,7 @@ export default function UserProfile() {
                                   {getStatusBadge(order.paymentStatus, 'payment', order.paymentMethod)}
                                 </div>
                               </div>
+                              <RefundNotice order={order} />
 
                               <p className="text-[#315A6E] mb-3 text-sm">
                                 {t('profile.placedOn', { date: formatDate(order.createdAt) })}
@@ -762,6 +764,7 @@ export default function UserProfile() {
                                   {getStatusBadge(order.paymentStatus, 'payment', order.paymentMethod)}
                                 </div>
                               </div>
+                              <RefundNotice order={order} />
 
                               <p className="text-[#315A6E] mb-3 text-sm">
                                 Cancelled on {formatDate(order.updatedAt || order.createdAt)}
