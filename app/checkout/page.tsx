@@ -855,6 +855,7 @@ export default function CheckoutPage() {
           phone: formData.phone,
         },
         paymentMethod: 'cod',
+        source: 'website', // shown as "Website order" in the admin panel
         deliveryDate,
         deliverySlotId: deliverySlotId || undefined,
         typedArea: wardInput.trim(),
@@ -981,6 +982,7 @@ export default function CheckoutPage() {
 
         },
         paymentMethod: 'razorpay',
+        source: 'website', // shown as "Website order" in the admin panel
         // Cart is emptied only after the payment succeeds (see handler below)
         skipCartClear: true,
         deliveryDate,
