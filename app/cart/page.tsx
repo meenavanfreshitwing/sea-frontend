@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import Image from "next/image";
 import HelpLine from '@/components/HelpLine';
 import { useLanguage } from '@/context/LanguageContext';
+import { useDeliveryCharge } from '@/lib/delivery';
 
 export default function CartPage() {
   // "Clear Cart" asks for a second tap so the cart is not emptied by accident
@@ -30,8 +31,9 @@ export default function CartPage() {
   // Masala add-ons chosen at checkout are included in the server's total
   const addonsTotal = cart.addonsTotal || 0;
   const subtotal = (cart.totalPrice || 0) - addonsTotal;
-  // No tax: the backend charges the subtotal (delivery is free)
-  const total = subtotal + addonsTotal;
+  // Delivery charge set by the shop (Admin → Settings), on fish + add-ons
+  const { fee: deliveryFee, moreForFree } = useDeliveryCharge(subtotal + addonsTotal);
+  const total = subtotal + addonsTotal + deliveryFee;
 
   // Helper function to get variant display name
   const getVariantName = (item: any): string | null => {
@@ -305,8 +307,13 @@ export default function CartPage() {
                 )}
                 <div className="flex justify-between text-sm sm:text-base text-[#315A6E]">
                   <span>{t('cart.delivery')}</span>
-                  <span className="font-medium" style={{ color: '#008FB8' }}>{t('common.free')}</span>
+                  {deliveryFee > 0
+                    ? <span>₹{deliveryFee.toFixed(2)}</span>
+                    : <span className="font-medium" style={{ color: '#008FB8' }}>{t('common.free')}</span>}
                 </div>
+                {moreForFree > 0 && (
+                  <p className="text-xs text-[#008FB8]">{t('cart.freeDeliveryHint', { amount: Math.ceil(moreForFree) })}</p>
+                )}
                 <div className="border-t border-[#B8DCE7] pt-2 sm:pt-3 flex justify-between text-base sm:text-lg font-semibold text-[#063B5C]">
                   <span>{t('cart.total')}</span>
                   <span>₹{total.toFixed(2)}</span>

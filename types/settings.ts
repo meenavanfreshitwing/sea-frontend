@@ -17,6 +17,10 @@ export interface PublicSettings {
   razorpayEnabled: boolean;
   razorpayKeyId: string;
   cashOnDeliveryEnabled: boolean;
+  /** Delivery charge added to every order (₹); 0 = free */
+  deliveryCharge?: number;
+  /** Free delivery when fish + add-ons reach this amount (₹); 0 = never free */
+  freeDeliveryAbove?: number;
   siteName: string;
   siteTitle: string;
   siteDescription: string;

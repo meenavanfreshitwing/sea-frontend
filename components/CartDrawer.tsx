@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useState, useEffect } from 'react';
 import { isAuthenticated } from '@/lib/otpAuth';
 import { useLanguage } from '@/context/LanguageContext';
+import { useDeliveryCharge } from '@/lib/delivery';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -130,8 +131,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   // Masala add-ons chosen at checkout are included in the server's total
   const addonsTotal = cart.addonsTotal || 0;
   const subtotal = (cart.totalPrice || 0) - addonsTotal;
-  // No tax: the backend charges the subtotal (delivery is free)
-  const total = subtotal + addonsTotal;
+  // Delivery charge set by the shop (Admin → Settings), on fish + add-ons
+  const { fee: deliveryFee, moreForFree } = useDeliveryCharge(subtotal + addonsTotal);
+  const total = subtotal + addonsTotal + deliveryFee;
 
   return (
     <>
@@ -336,8 +338,13 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               )}
               <div className="flex justify-between text-xs">
                 <span className="text-[#315A6E]">{t('cart.delivery')}</span>
-                <span className="font-bold" style={{ color: '#008FB8' }}>{t('common.free')}</span>
+                {deliveryFee > 0
+                  ? <span className="text-[#063B5C] font-semibold">₹{deliveryFee.toFixed(2)}</span>
+                  : <span className="font-bold" style={{ color: '#008FB8' }}>{t('common.free')}</span>}
               </div>
+              {moreForFree > 0 && (
+                <p className="text-[11px] text-[#008FB8]">{t('cart.freeDeliveryHint', { amount: Math.ceil(moreForFree) })}</p>
+              )}
               <div className="flex justify-between text-sm font-bold pt-2 border-t border-[#B8DCE7]/60 mt-1">
                 <span className="text-[#063B5C]">{t('cart.total')}</span>
                 <span className="text-[#063B5C]">₹{total.toFixed(2)}</span>

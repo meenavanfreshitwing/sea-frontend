@@ -20,6 +20,7 @@ import type { TranslationKey } from '@/lib/i18n/translations';
 import CheckoutAddons from '@/components/checkout/CheckoutAddons';
 import { AddonGroup, fetchCheckoutAddons, setCartAddon } from '@/lib/addons';
 import { getStoredLocation, storeLocation } from '@/lib/location';
+import { useDeliveryCharge } from '@/lib/delivery';
 
 declare global {
   interface Window {
@@ -1099,8 +1100,8 @@ export default function CheckoutPage() {
 
   const displayItems = getDisplayItems();
   const subtotal = getSubtotal();
-  // No tax: the backend charges the subtotal (delivery is free)
-  const shippingFee = 0;
+  // Delivery charge set by the shop (Admin → Settings); the server adds the same amount
+  const { fee: shippingFee, moreForFree } = useDeliveryCharge(subtotal);
   const total = subtotal + shippingFee;
 
   // Orders need a logged-in customer: ask first, before the long form (cart is kept after login)
@@ -1562,8 +1563,13 @@ export default function CheckoutPage() {
                   </div>
                   <div className="flex justify-between text-sm sm:text-base text-[#315A6E]">
                     <span>{t('cart.delivery')}</span>
-                    <span className="font-medium" style={{ color: '#008FB8' }}>{t('common.free')}</span>
+                    {shippingFee > 0
+                      ? <span>₹{shippingFee.toFixed(2)}</span>
+                      : <span className="font-medium" style={{ color: '#008FB8' }}>{t('common.free')}</span>}
                   </div>
+                  {moreForFree > 0 && (
+                    <p className="text-xs text-[#008FB8]">{t('cart.freeDeliveryHint', { amount: Math.ceil(moreForFree) })}</p>
+                  )}
                   <div className="flex justify-between text-base sm:text-lg font-semibold border-t border-[#B8DCE7] pt-2 text-[#063B5C]">
                     <span>{t('cart.total')}</span>
                     <span>₹{total.toFixed(2)}</span>
